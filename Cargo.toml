@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = ["app", "crates/medimg-core"]
+default-members = ["crates/medimg-core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+warnings = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+dbg_macro = "deny"
+let_underscore_must_use = "deny"
+type_complexity = "allow"
+too_many_arguments = "allow"
+
+[profile.dev]
+debug = "line-tables-only"
+opt-level = 1
+
+[profile.dev.package."*"]
+debug = 0
+opt-level = 3
+
+[profile.release]
+debug = "line-tables-only"
+lto = "thin"
+codegen-units = 1

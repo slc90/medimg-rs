@@ -1,0 +1,29 @@
+/target
+/app/logs/
+
+# Python caches and compiled files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python virtual environments and packaging artifacts
+.venv/
+.eggs/
+*.egg-info/
+*.egg
+
+# Local datasets (including extensionless DICOM files) and reference books
+/datasets/local/
+/data/
+*.[dD][cC][mM]
+*.dicom
+*.mha
+*.mhd
+*.raw
+*.nii
+*.nii.gz
+*.nrrd
+*.nhdr
+*.pdf

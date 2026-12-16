@@ -1,0 +1,53 @@
+#!/bin/sh
+exec pwsh -NoProfile -NonInteractive -Command '
+    $ErrorActionPreference = "Stop"
+    $PSNativeCommandUseErrorActionPreference = $false
+
+    git diff --quiet --ignore-submodules=none --
+    if ($LASTEXITCODE -eq 1) {
+        throw "Tracked files differ from the index. Stage or stash unstaged changes before committing."
+    }
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    $tomlFiles = @(git -c core.quotepath=false ls-files -- "*.toml")
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    if ($tomlFiles.Count -gt 0) {
+        taplo fmt --check -- @tomlFiles
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+
+    function Test-StagedPaths([string[]] $paths) {
+        git diff --cached --quiet --no-renames -- @paths
+        $diffResult = $LASTEXITCODE
+        if ($diffResult -notin 0, 1) { exit $diffResult }
+        return $diffResult -eq 1
+    }
+
+    $rustInputs = @(
+        ":(glob)**/*.rs"
+        ":(glob)**/Cargo.toml"
+        "rust-toolchain"
+        "rust-toolchain.toml"
+    )
+    $rustInputsChanged = Test-StagedPaths $rustInputs
+
+    $formatInputs = @(":(glob)**/rustfmt.toml", ":(glob)**/.rustfmt.toml")
+    if ($rustInputsChanged -or (Test-StagedPaths $formatInputs)) {
+        cargo fmt --all -- --check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+
+    $clippyInputs = @(
+        "Cargo.lock"
+        ".cargo/config"
+        ".cargo/config.toml"
+        "clippy.toml"
+        ".clippy.toml"
+    )
+    if ($rustInputsChanged -or (Test-StagedPaths $clippyInputs)) {
+        cargo clippy --workspace --all-targets -- -D warnings
+        exit $LASTEXITCODE
+    }
+
+    exit 0
+'

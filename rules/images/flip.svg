@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 390" font-family="sans-serif" font-size="23" fill="#24354d" text-anchor="middle">
+  <rect width="800" height="390" rx="16" fill="#f5f8fc"/>
+  <text x="315" y="38">原始切片</text><text x="635" y="38">左右翻转后</text>
+  <text x="85" y="135">居中的球</text><text x="85" y="303">加一个亮点</text>
+  <defs><g id="slice"><rect x="-122" y="-72" width="244" height="144" rx="12" fill="#142139"/><circle r="58" fill="#96acc3"/></g></defs>
+  <use href="#slice" x="315" y="126"/><use href="#slice" x="635" y="126"/>
+  <use href="#slice" x="315" y="294"/><use href="#slice" x="635" y="294"/>
+  <g fill="#ffe476"><circle cx="283" cy="284" r="11"/><circle cx="667" cy="284" r="11"/></g>
+  <g font-size="36"><text x="475" y="137">→</text><text x="475" y="305">→</text></g>
+</svg>

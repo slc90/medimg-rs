@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" font-family="sans-serif" font-size="22" fill="#24354d" text-anchor="middle">
+  <rect width="860" height="380" rx="16" fill="#f5f8fc"/>
+  <text x="200" y="44">切片索引 (i, j)</text><text x="646" y="44">物理坐标 (X, Y) · mm</text>
+  <path stroke="#c7d3df" stroke-width="2" d="M110 100V270H280V100Z M520 110H760M520 190H760M520 270H760M520 110V270M600 110V270M680 110V270M760 110V270" fill="none"/>
+  <path stroke="#00796c" stroke-width="6" d="M110 270H265M760 270V125"/>
+  <path fill="#00796c" d="M280 270l-21 -11v22Z M760 110l-11 21h22Z"/>
+  <path stroke="#b54a15" stroke-width="6" d="M110 270V115M760 270H535"/>
+  <path fill="#b54a15" d="M110 100l-11 21h22Z M520 270l21 -11v22Z"/>
+  <circle cx="110" cy="270" r="7"/><circle cx="760" cy="270" r="7"/>
+  <text x="110" y="308">(0, 0)</text><text x="760" y="308">(10, 20)</text>
+  <g fill="#b54a15"><text x="110" y="86">(0, 1)</text><text x="158" y="178">j + 1</text><text x="520" y="308">(7, 20)</text><text x="640" y="249">向左 3 mm</text></g>
+  <g fill="#00796c"><text x="280" y="308">(1, 0)</text><text x="192" y="249">i + 1</text><text x="760" y="94">(10, 22)</text><text x="680" y="172">向上 2 mm</text></g>
+  <text x="407" y="202" font-size="38">→</text><text x="195" y="355">每格为 1 个索引单位</text><text x="640" y="355">每格为 1 mm</text>
+</svg>

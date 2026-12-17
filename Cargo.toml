@@ -7,6 +7,24 @@ default-members = ["crates/medimg-core"]
 version = "0.1.0"
 edition = "2024"
 
+[workspace.dependencies]
+bevy_brp_runtime = { git = "https://github.com/slc90/bevy_brp" }
+
+[workspace.dependencies.bevy]
+version = "0.20.1"
+default-features = false
+features = [
+  "std",
+  "async_executor",
+  "multi_threaded",
+  "reflect_auto_register",
+  "bevy_log",
+  "bevy_window",
+  "bevy_winit",
+  "bevy_render",
+  "bevy_core_pipeline",
+]
+
 [workspace.lints.rust]
 unsafe_code = "deny"
 unsafe_op_in_unsafe_fn = "deny"

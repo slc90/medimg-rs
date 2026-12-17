@@ -1,0 +1,17 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='308' viewBox='0 0 900 308' font-family='sans-serif' font-size='22' text-anchor='middle' fill='#233c52'>
+<rect width='900' height='308' rx='16' fill='#f4f8fa'/>
+<text x='163' y='39'>从侧面看球体</text>
+<circle cx='163' cy='165' r='100' fill='#b9dedb'/>
+<path d='M40 85 L283 85' stroke='#355e92' stroke-width='3'/>
+<text x='25' y='92'>A</text>
+<circle cx='373' cy='165' r='60' fill='#355e92'/>
+<text x='373' y='39'>截面 A</text>
+<path d='M40 165 L283 165' stroke='#097d78' stroke-width='3'/>
+<text x='25' y='172'>B</text>
+<circle cx='578' cy='165' r='100' fill='#097d78'/>
+<text x='578' y='39'>截面 B</text>
+<path d='M40 245 L283 245' stroke='#dd702a' stroke-width='3'/>
+<text x='25' y='252'>C</text>
+<circle cx='783' cy='165' r='60' fill='#dd702a'/>
+<text x='783' y='39'>截面 C</text>
+</svg>

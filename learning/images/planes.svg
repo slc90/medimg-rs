@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" font-family="sans-serif" font-size="22" text-anchor="middle" fill="#233c52">
+ <rect width="960" height="480" rx="16" fill="#f4f8fa"/>
+ <defs>
+  <g id="person">
+   <path d="M-22 215L-24 355L-44 363M22 222L24 362L4 370" fill="none" stroke="#48627b" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M-30 125L-59 180L-78 226M32 136L62 198L79 250" fill="none" stroke="#657e93" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M-42 123Q-18 105 34 124L43 146L35 245L-37 233Z" fill="#7894aa"/>
+   <path d="M34 124L43 146L35 245L19 236L25 141Z" fill="#567085"/>
+   <ellipse cy="90" rx="27" ry="32" fill="#efbc91"/>
+   <path d="M-21 95L-33 104L-18 106" fill="#cb835a"/>
+   <path d="M-27 88Q-31 55 1 56Q34 57 26 99L16 98L9 78L-24 83Z" fill="#344459"/>
+   <circle cx="-19" cy="91" r="2.8"/><circle cx="-4" cy="94" r="2.8"/>
+   <path d="M-78 226l-4 11M79 250l4 11" stroke="#efbc91" stroke-width="19" stroke-linecap="round"/>
+   <path d="M67 250L89 243" stroke="#fbbc29" stroke-width="10" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <g transform="translate(160 0)"><text y="35">轴位 · Axial</text><use href="#person"/>
+ <path d="M-134 225L54 261L134 195L-54 159Z" fill="#4e9edb" fill-opacity=".42" stroke="#23639d" stroke-width="2"/>
+ <path d="M67 250L89 243" stroke="#fbbc29" stroke-width="10" stroke-linecap="round"/>
+ <text y="429">分开头侧和足侧</text></g>
+ <g transform="translate(480 0)"><text y="35">冠状位 · Coronal</text><use href="#person"/>
+ <path d="M-103 46L103 86V395L-103 355Z" fill="#3db5aa" fill-opacity=".29" stroke="#097d78" stroke-width="2"/>
+ <path d="M67 250L89 243" stroke="#fbbc29" stroke-width="10" stroke-linecap="round"/>
+ <text y="429">分开前侧和后侧</text></g>
+ <g transform="translate(800 0)"><text y="35">矢状位 · Sagittal</text><use href="#person"/>
+ <path d="M-52 138L52 52V321L-52 407Z" fill="#b191da" fill-opacity=".38" stroke="#81559c" stroke-width="2"/>
+ <text y="429">分开左侧和右侧</text></g>
+ <text x="480" y="464" font-size="18">三幅图中，金色手环都戴在人体的左手上。</text>
+</svg>

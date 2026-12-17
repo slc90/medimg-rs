@@ -1,0 +1,55 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='308' viewBox='0 0 900 308' font-family='sans-serif' font-size='22' text-anchor='middle' fill='#233c52'>
+<rect width='900' height='308' rx='16' fill='#f4f8fa'/>
+<text x='212' y='43'>原始采样值</text>
+<text x='686' y='43'>二值掩码</text>
+<text x='450' y='147'>数值 ≥ 6</text>
+<text x='450' y='188'>→</text>
+<rect x='88' y='70' width='60' height='62' fill='#dce7ed'/>
+<text x='118' y='109'>1</text>
+<rect x='151' y='70' width='60' height='62' fill='#dce7ed'/>
+<text x='181' y='109'>3</text>
+<rect x='214' y='70' width='60' height='62' fill='#dce7ed'/>
+<text x='244' y='109'>7</text>
+<rect x='277' y='70' width='60' height='62' fill='#dce7ed'/>
+<text x='307' y='109'>1</text>
+<rect x='88' y='135' width='60' height='62' fill='#dce7ed'/>
+<text x='118' y='174'>2</text>
+<rect x='151' y='135' width='60' height='62' fill='#dce7ed'/>
+<text x='181' y='174'>9</text>
+<rect x='214' y='135' width='60' height='62' fill='#dce7ed'/>
+<text x='244' y='174'>6</text>
+<rect x='277' y='135' width='60' height='62' fill='#dce7ed'/>
+<text x='307' y='174'>3</text>
+<rect x='88' y='200' width='60' height='62' fill='#dce7ed'/>
+<text x='118' y='239'>1</text>
+<rect x='151' y='200' width='60' height='62' fill='#dce7ed'/>
+<text x='181' y='239'>5</text>
+<rect x='214' y='200' width='60' height='62' fill='#dce7ed'/>
+<text x='244' y='239'>2</text>
+<rect x='277' y='200' width='60' height='62' fill='#dce7ed'/>
+<text x='307' y='239'>1</text>
+<rect x='562' y='70' width='60' height='62' fill='#dce7ed'/>
+<text x='592' y='109'>0</text>
+<rect x='625' y='70' width='60' height='62' fill='#dce7ed'/>
+<text x='655' y='109'>0</text>
+<rect x='688' y='70' width='60' height='62' fill='#ffbc74'/>
+<text x='718' y='109'>1</text>
+<rect x='751' y='70' width='60' height='62' fill='#dce7ed'/>
+<text x='781' y='109'>0</text>
+<rect x='562' y='135' width='60' height='62' fill='#dce7ed'/>
+<text x='592' y='174'>0</text>
+<rect x='625' y='135' width='60' height='62' fill='#ffbc74'/>
+<text x='655' y='174'>1</text>
+<rect x='688' y='135' width='60' height='62' fill='#ffbc74'/>
+<text x='718' y='174'>1</text>
+<rect x='751' y='135' width='60' height='62' fill='#dce7ed'/>
+<text x='781' y='174'>0</text>
+<rect x='562' y='200' width='60' height='62' fill='#dce7ed'/>
+<text x='592' y='239'>0</text>
+<rect x='625' y='200' width='60' height='62' fill='#dce7ed'/>
+<text x='655' y='239'>0</text>
+<rect x='688' y='200' width='60' height='62' fill='#dce7ed'/>
+<text x='718' y='239'>0</text>
+<rect x='751' y='200' width='60' height='62' fill='#dce7ed'/>
+<text x='781' y='239'>0</text>
+</svg>

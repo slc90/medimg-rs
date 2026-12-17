@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="350" viewBox="0 0 880 350" font-family="sans-serif" text-anchor="middle" fill="#24394a">
+  <rect width="880" height="350" rx="20" fill="#f4f8fa"/>
+  <defs>
+    <g id="grid" stroke="#fff" stroke-width="2">
+      <rect width="180" height="180" fill="#90c8c7"/>
+      <rect x="135" width="45" height="45" fill="#ffac52"/>
+      <path d="M45 0V180 M90 0V180 M135 0V180 M0 45H180 M0 90H180 M0 135H180" fill="none"/>
+    </g>
+  </defs>
+  <use href="#grid" x="125" y="98"/>
+  <g transform="translate(520 98)">
+    <use href="#grid" transform="matrix(1 0 .5 -.32 0 0)"/>
+    <g transform="matrix(.5 -.32 0 1 180 0)" stroke="white" stroke-width="2">
+      <rect width="180" height="180" fill="#488e93"/>
+      <rect width="45" height="45" fill="#d27429"/>
+      <path d="M45 0V180 M90 0V180 M135 0V180 M0 45H180 M0 90H180 M0 135H180" fill="none"/>
+    </g>
+    <use href="#grid"/>
+    <path d="M135 0l22.5 -14.4h45L180 0Z" stroke="white" stroke-width="2" fill="#ffce85"/>
+  </g>
+  <g font-size="24" font-weight="bold"><text x="215" y="321">像素 · Pixel</text><text x="655" y="321">体素 · Voxel</text></g>
+</svg>

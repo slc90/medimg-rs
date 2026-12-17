@@ -1,0 +1,28 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='350' viewBox='0 0 900 308' font-family='sans-serif' font-size='22' text-anchor='middle' fill='#233c52'>
+<rect width='900' height='350' rx='16' fill='#f4f8fa'/>
+<text x='150' y='38'>轴位</text>
+<rect x='34' y='59' width='232' height='195' rx='12' fill='#dfebf1'/>
+<path d='M96 145 L204 145' stroke='#355e92' stroke-width='3'/>
+<path d='M150 94 L150 218' stroke='#097d78' stroke-width='3'/>
+<circle cx='150' cy='145' r='9' fill='#dd702a'/>
+
+<text x='450' y='38'>冠状位</text>
+<rect x='334' y='59' width='232' height='195' rx='12' fill='#dfebf1'/>
+<path d='M396 145 L504 145' stroke='#355e92' stroke-width='3'/>
+<path d='M450 94 L450 218' stroke='#8656a3' stroke-width='3'/>
+<circle cx='450' cy='145' r='9' fill='#dd702a'/>
+
+<text x='750' y='38'>矢状位</text>
+<rect x='634' y='59' width='232' height='195' rx='12' fill='#dfebf1'/>
+<path d='M696 145 L804 145' stroke='#097d78' stroke-width='3'/>
+<path d='M750 94 L750 218' stroke='#8656a3' stroke-width='3'/>
+<circle cx='750' cy='145' r='9' fill='#dd702a'/>
+
+
+<g font-size='20' font-weight='bold'><text x='150' y='85'>A 前</text><text x='150' y='244'>P 后</text><text x='65' y='152'>R 右</text><text x='235' y='152'>L 左</text></g>
+<text x='150' y='301'>从脚侧看向头侧</text>
+<g font-size='20' font-weight='bold'><text x='450' y='85'>S 头</text><text x='450' y='244'>I 足</text><text x='365' y='152'>R 右</text><text x='535' y='152'>L 左</text></g>
+<text x='450' y='301'>从身前看向背侧</text>
+<g font-size='20' font-weight='bold'><text x='750' y='85'>S 头</text><text x='750' y='244'>I 足</text><text x='665' y='152'>A 前</text><text x='835' y='152'>P 后</text></g>
+<text x='750' y='301'>从左侧看向右侧</text>
+</svg>

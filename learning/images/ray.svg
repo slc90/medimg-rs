@@ -1,0 +1,22 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='308' viewBox='0 0 900 308' font-family='sans-serif' font-size='22' text-anchor='middle' fill='#233c52'>
+<rect width='900' height='308' rx='16' fill='#f4f8fa'/>
+<text x='110' y='43'>屏幕</text>
+<text x='534' y='43'>体数据截面</text>
+<rect x='96' y='69' width='28' height='194' rx='6' fill='#a6bdce'/><ellipse cx='535' cy='163' rx='234' ry='100' fill='#b9dedb'/><ellipse cx='554' cy='167' rx='102' ry='63' fill='#ffbc74'/>
+<path d='M110 165 L836 165' stroke='#233c52' stroke-width='3'/>
+<path d='M850 165l-22 -11v22Z'/><rect x='96' y='151' width='28' height='28' fill='#dd702a'/>
+<circle cx='331' cy='165' r='6' fill='#233c52'/>
+<circle cx='372' cy='165' r='6' fill='#233c52'/>
+<circle cx='413' cy='165' r='6' fill='#233c52'/>
+<circle cx='454' cy='165' r='6' fill='#233c52'/>
+<circle cx='495' cy='165' r='6' fill='#233c52'/>
+<circle cx='536' cy='165' r='6' fill='#233c52'/>
+<circle cx='577' cy='165' r='6' fill='#233c52'/>
+<circle cx='618' cy='165' r='6' fill='#233c52'/>
+<circle cx='659' cy='165' r='6' fill='#233c52'/>
+<circle cx='700' cy='165' r='6' fill='#233c52'/>
+<circle cx='741' cy='165' r='6' fill='#233c52'/>
+<text x='110' y='293'>一个像素</text>
+<text x='525' y='293'>沿射线依次采样</text>
+<text x='821' y='138'>射线</text>
+</svg>

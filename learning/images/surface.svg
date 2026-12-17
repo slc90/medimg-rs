@@ -1,0 +1,32 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='308' viewBox='0 0 900 308' font-family='sans-serif' font-size='22' text-anchor='middle' fill='#233c52'>
+<rect width='900' height='308' rx='16' fill='#f4f8fa'/>
+<text x='210' y='37'>切片上的等值线</text>
+<text x='670' y='37'>三维表面的一小片</text>
+<path d='M110 85H310 M110 175H310 M110 265H310 M110 85V265 M210 85V265 M310 85V265' stroke='#a9bac6' stroke-dasharray='4 5' fill='none'/>
+<circle cx='110' cy='85' r='6' fill='#233c52'/>
+<text x='90' y='91'>0</text>
+<circle cx='210' cy='85' r='6' fill='#233c52'/>
+<text x='190' y='91'>0</text>
+<circle cx='310' cy='85' r='6' fill='#233c52'/>
+<text x='290' y='91'>0</text>
+<circle cx='110' cy='175' r='6' fill='#233c52'/>
+<text x='90' y='181'>0</text>
+<circle cx='210' cy='175' r='6' fill='#233c52'/>
+<text x='190' y='181'>1</text>
+<circle cx='310' cy='175' r='6' fill='#233c52'/>
+<text x='290' y='181'>0</text>
+<circle cx='110' cy='265' r='6' fill='#233c52'/>
+<text x='90' y='271'>0</text>
+<circle cx='210' cy='265' r='6' fill='#233c52'/>
+<text x='190' y='271'>0</text>
+<circle cx='310' cy='265' r='6' fill='#233c52'/>
+<text x='290' y='271'>0</text>
+<path d='M210 130L260 175 210 220 160 175Z' stroke='#dd702a' stroke-width='3' fill='none'/>
+<circle cx='210' cy='130' r='6' fill='#dd702a'/>
+<circle cx='260' cy='175' r='6' fill='#dd702a'/>
+<circle cx='210' cy='220' r='6' fill='#dd702a'/>
+<circle cx='160' cy='175' r='6' fill='#dd702a'/>
+<path d='M260 175L280 133H330' stroke='#c85b12' stroke-width='2' fill='none'/>
+<text x='304' y='125' fill='#b4490b'>0.5</text>
+<path d='M490 200L555 112 665 71 775 97 850 177 751 244 612 269Z' fill='#b9dedb'/><path d='M490 200L632 155 555 112 M665 71L632 155 612 269 M632 155L738 144 665 71 M775 97L738 144 850 177 M738 144L751 244 632 155' stroke='#097d78' stroke-width='3' fill='none'/><path d='M632 155L738 144 751 244Z' fill='#ffbc74' stroke='#097d78' stroke-width='3'/>
+</svg>

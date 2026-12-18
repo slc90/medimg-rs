@@ -1,9 +1,10 @@
 mod board;
 mod canvas;
+mod model;
 mod segment;
 
 use bevy::{
-    input::mouse::{AccumulatedMouseMotion, MouseWheel},
+    input::mouse::MouseWheel,
     prelude::*,
     window::{PrimaryWindow, WindowResizeConstraints, WindowResolution},
 };
@@ -50,6 +51,12 @@ impl Scan {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    Profile,
+    Surface,
+}
+
 #[derive(Resource, Clone, Copy, PartialEq)]
 struct View {
     point: [usize; 3],
@@ -57,6 +64,8 @@ struct View {
     threshold: i32,
     mask: bool,
     smooth: bool,
+    mode: Mode,
+    orbit: model::Orbit,
 }
 
 impl View {
@@ -67,6 +76,12 @@ impl View {
             threshold: scan.threshold,
             mask: false,
             smooth: false,
+            mode: Mode::Profile,
+            orbit: model::Orbit {
+                yaw: 0.48,
+                pitch: 0.23,
+                zoom: 0.87,
+            },
         }
     }
 }
@@ -111,7 +126,7 @@ fn input(
     buttons: Res<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
     mut wheel: MessageReader<MouseWheel>,
-    motion: Res<AccumulatedMouseMotion>,
+    mut last_cursor: Local<Option<Vec2>>,
     mut exit: MessageWriter<AppExit>,
 ) -> Result {
     if keys.just_pressed(KeyCode::Escape) {
@@ -122,6 +137,12 @@ fn input(
         next = View::new(&scan);
     }
     segment::controls(&mut next, &keys);
+    if keys.just_pressed(KeyCode::Digit4) {
+        next.mode = Mode::Profile;
+    }
+    if keys.just_pressed(KeyCode::Digit5) {
+        next.mode = Mode::Surface;
+    }
     for (key, center, width) in [
         (KeyCode::Digit1, -650., 1500.),
         (KeyCode::Digit2, 50., 400.),
@@ -131,9 +152,12 @@ fn input(
             next.window = WindowLevel::new(center, width)?;
         }
     }
-    if buttons.pressed(MouseButton::Right) {
-        let center = (next.window.center() - motion.delta.y * 3.).clamp(-4000., 6000.);
-        let width = (next.window.width() + motion.delta.x * 5.).clamp(1., 10000.);
+    let cursor = window.cursor_position();
+    let motion = cursor.zip(*last_cursor).map_or(Vec2::ZERO, |(a, b)| a - b);
+    *last_cursor = cursor;
+    if buttons.pressed(MouseButton::Right) && !buttons.just_pressed(MouseButton::Right) {
+        let center = (next.window.center() - motion.y * 3.).clamp(-4000., 6000.);
+        let width = (next.window.width() + motion.x * 5.).clamp(1., 10000.);
         next.window = WindowLevel::new(center, width)?;
     }
     let scroll = wheel
@@ -141,8 +165,17 @@ fn input(
         .filter(|e| e.y != 0.)
         .map(|e| e.y.signum() as isize)
         .sum::<isize>();
-    if let Some(cursor) = window.cursor_position() {
+    if let Some(cursor) = cursor {
         let layout = Board::new(window.size());
+        if next.mode != Mode::Profile && layout.panels[3].contains(cursor) {
+            let delta =
+                if buttons.pressed(MouseButton::Left) && !buttons.just_pressed(MouseButton::Left) {
+                    motion
+                } else {
+                    Vec2::ZERO
+                };
+            next.orbit.adjust(delta, scroll);
+        }
         let dims = scan.volume.dims();
         for plane in Plane::ALL {
             if !layout.panels[plane as usize].contains(cursor) {
@@ -187,11 +220,20 @@ fn draw(
     let layout = Board::new(size);
     let mut c = Canvas::new(size);
     header(&mut c, &layout, &scan, &view);
-    let mask = analysis.select(&scan, &view)?;
+    let mut mask = analysis.select(&scan, &view)?;
+    if view.mode == Mode::Surface
+        && let Some(m) = mask.as_deref_mut()
+    {
+        let model = m.model.get_or_insert_with(|| model::Model::new(&m.labels));
+        model.update_cuts(view.point);
+        model.show(&mut c, layout.panels[3], &view, &m.labels);
+    }
     for plane in Plane::ALL {
         draw_slice(&mut c, &layout, &scan, &view, plane, mask.as_deref())?;
     }
-    profile(&mut c, layout.panels[3], &scan, &view);
+    if view.mode == Mode::Profile {
+        profile(&mut c, layout.panels[3], &scan, &view);
+    }
     if let Some(mask) = mask {
         mask.report(&mut c, layout.side);
     } else {
@@ -212,6 +254,8 @@ fn draw(
         ("Presets / reset", "1  2  3  /  R"),
         ("Mask / filter", "M  /  F"),
         ("Threshold", "[  ]"),
+        ("Profile / mesh", "4  /  5"),
+        ("Rotate / zoom", "Drag / wheel"),
     ]
     .into_iter()
     .enumerate()

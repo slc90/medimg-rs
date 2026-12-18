@@ -153,7 +153,10 @@ pub fn draw_slice(
         colors[layer],
     );
     let pixels = plane.slice(v, k)?;
-    let selected = mask.map(|m| plane.slice(&m.labels, k)).transpose()?;
+    let selected = mask
+        .filter(|_| view.mask)
+        .map(|m| plane.slice(&m.labels, k))
+        .transpose()?;
     let size = vec2(dims[a] as f32, dims[b] as f32);
     c.image(film, |uv| {
         let p = (uv * size).as_uvec2();
@@ -165,6 +168,17 @@ pub fn draw_slice(
             [level, level, level, 255]
         }
     });
+    let screen = |point| {
+        let xy = plane.project(point, dims);
+        film.min + (Vec2::from_array(xy.map(|x| x as f32)) + 0.5) / size * film.size()
+    };
+    if view.mode == crate::Mode::Surface
+        && let Some(model) = mask.and_then(|m| m.model.as_ref())
+    {
+        for &[a, b] in model.cut(layer) {
+            c.line(screen(a), screen(b), GOLD);
+        }
+    }
     let mid = film.center();
     for (pos, text) in [
         (vec2(film.min.x - 15., mid.y), left),
@@ -174,8 +188,7 @@ pub fn draw_slice(
     ] {
         c.label(pos, Anchor::CENTER, 13., TEXT, text);
     }
-    let xy = plane.project(view.point.map(|v| v as f64), dims);
-    let p = film.min + (Vec2::from_array(xy.map(|x| x as f32)) + 0.5) / size * film.size();
+    let p = screen(view.point.map(|v| v as f64));
     for (axis, dir) in [(a, Vec2::Y), (b, Vec2::X)] {
         for edge in [film.min, film.max] {
             let line = (edge - p) * dir;

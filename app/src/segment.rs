@@ -35,11 +35,12 @@ pub struct Mask {
     key: (i32, bool),
     pub labels: Volume<u8>,
     count: usize,
+    pub model: Option<crate::model::Model>,
 }
 
 impl Analysis {
     pub fn select(&mut self, scan: &Scan, view: &View) -> Result<Option<&mut Mask>, Error> {
-        if !view.mask {
+        if !view.mask && view.mode != crate::Mode::Surface {
             return Ok(None);
         }
         let key = (view.threshold, view.smooth);
@@ -57,6 +58,7 @@ impl Analysis {
                 key,
                 count: labels.foreground_count(),
                 labels,
+                model: None,
             });
         }
         Ok(self.mask.as_mut())
@@ -75,6 +77,6 @@ impl Mask {
         );
         let ml = self.count as f64 * self.labels.geometry().voxel_mm3() / 1000.;
         row(c, side, 387., "Voxels", self.count.to_string());
-        row(c, side, 411., "Volume", format!("{ml:.3} mL"));
+        row(c, side, 411., "Count volume", format!("{ml:.3} mL"));
     }
 }

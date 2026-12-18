@@ -4,5 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish = false
 
+[dependencies]
+glam = "0.33"
+thiserror = "2"
+
 [lints]
 workspace = true

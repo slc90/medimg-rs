@@ -12,7 +12,16 @@ bevy = { workspace = true, features = [
   "default_font",
 ] }
 bevy_brp_runtime.workspace = true
+bytemuck = "1"
+futures-lite = "2"
 medimg-core = { path = "../crates/medimg-core" }
+wgpu = { version = "30", default-features = false, features = [
+  "std",
+  "wgsl",
+  "dx12",
+  "vulkan",
+  "metal",
+] }
 
 [lints]
 workspace = true

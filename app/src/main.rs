@@ -1,6 +1,8 @@
 mod board;
 mod canvas;
+mod gpu;
 mod model;
+mod rays;
 mod segment;
 
 use bevy::{
@@ -19,10 +21,12 @@ struct Scan {
     description: String,
     initial: WindowLevel,
     threshold: i32,
+    rays: rays::Settings,
 }
 
 impl Scan {
     fn load(path: Option<std::ffi::OsString>) -> Result<Self, Box<dyn std::error::Error>> {
+        let rays = rays::Settings::new(path.is_none());
         let (volume, description, initial, threshold) = if let Some(path) = path {
             let image = read_mha(path)?;
             (
@@ -47,6 +51,7 @@ impl Scan {
             description,
             initial,
             threshold,
+            rays,
         })
     }
 }
@@ -87,13 +92,34 @@ impl View {
 }
 
 fn main() -> AppExit {
-    let scan = match Scan::load(std::env::args_os().nth(1)) {
+    let mut args = std::env::args_os().skip(1).peekable();
+    let compare = args.next_if(|s| s == "--compare").is_some();
+    let path = args.next();
+    let help = path.as_ref().is_some_and(|s| s == "--help" || s == "-h");
+    if help || args.next().is_some() {
+        eprintln!("medimg-viewer [--compare] [volume.mha]\nOmit the file for a synthetic sphere.");
+        return if help {
+            AppExit::Success
+        } else {
+            AppExit::error()
+        };
+    }
+    let scan = match Scan::load(path) {
         Ok(scan) => scan,
         Err(error) => {
             eprintln!("Cannot open volume: {error}");
             return AppExit::error();
         }
     };
+    if compare {
+        return match rays::compare(&scan) {
+            Ok(()) => AppExit::Success,
+            Err(e) => {
+                eprintln!("Comparison failed: {e}");
+                AppExit::error()
+            }
+        };
+    }
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {

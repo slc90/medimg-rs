@@ -3,6 +3,7 @@ use medimg_core::{RayCaster, RayError, RayGrid, Transfer, Volume};
 use crate::{Scan, gpu::Gpu, model::Orbit};
 
 pub const SHADER: &str = include_str!("volume.wgsl");
+pub const SIDE: u32 = 321;
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct Settings {
@@ -65,20 +66,22 @@ pub fn compare(scan: &Scan) -> Result<(), Box<dyn std::error::Error>> {
         v.dims()
     );
     let mut worst = 0_f32;
-    for (side, yaw, pitch, step, delta) in [
-        (97, 0., 0., 1., 0.),
-        (96, 0.48, 0.23, 0.5, 0.),
-        (101, -1.17, 0.71, 1.7, 75.),
+    let pose = |yaw, pitch| Orbit {
+        yaw,
+        pitch,
+        zoom: 1.,
+    };
+    // Include the exact initial viewport, not just small diagnostic images.
+    for (side, orbit, step, delta) in [
+        (SIDE, crate::View::new(scan).orbit, scan.rays.step, 0.),
+        (97, pose(0., 0.), 1., 0.),
+        (96, pose(0.48, 0.23), 0.5, 0.),
+        (101, pose(-1.17, 0.71), 1.7, 75.),
     ] {
         let mut config = scan.rays;
         config.step = step;
         config.transfer.cutoff += delta;
-        let pose = Orbit {
-            yaw,
-            pitch,
-            zoom: 1.,
-        };
-        let caster = config.caster(v, pose, side)?;
+        let caster = config.caster(v, orbit, side)?;
         let cpu = caster.render();
         let gpu_pixels = gpu.render(&params(v, caster.grid()), side)?;
         if cpu.len() != gpu_pixels.len() {

@@ -13,10 +13,8 @@ use crate::{
     canvas::*,
     gpu::Gpu,
     model::{Orbit, viewport},
-    rays::{SHADER, Settings, params},
+    rays::{SHADER, SIDE, Settings, params},
 };
-
-const SIDE: u32 = 321;
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct Inspection {

@@ -1,11 +1,12 @@
-use medimg_core::{ElementType, Geometry, Plane, WindowLevel, read_mha};
+use medimg_core::{ElementType, Geometry, Plane, WindowLevel, parse_mha, read_mha};
 use std::path::Path;
 
 #[test]
 #[ignore = "需要本地数据集"]
-fn dicom_reference_points_in_three_views() -> Result<(), Box<dyn std::error::Error>> {
+fn dicom_reference_values_and_three_views() -> Result<(), Box<dyn std::error::Error>> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../datasets/local/ct.mha");
-    let image = read_mha(path).map_err(|e| format!("ct.mha: {e}; 见 datasets/README.md"))?;
+    let file = std::fs::read(path).map_err(|e| format!("ct.mha: {e}; 见 datasets/README.md"))?;
+    let image = parse_mha(&file)?;
     assert_eq!(image.element_type, ElementType::Short);
     let v = image.volume;
     let g = v.geometry();
@@ -13,6 +14,15 @@ fn dicom_reference_points_in_three_views() -> Result<(), Box<dyn std::error::Err
     assert_eq!(g.spacing(), [0.519531, 0.519531, 5.]);
     assert_eq!(g.origin(), [-133.699997, -133., -210.]);
     assert_eq!(g.axes(), [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+
+    // This specific fixture has a 274-byte header. verify_ct.py independently
+    // checks the entire payload against GDCM's reconstruction of the DICOMs.
+    assert_eq!(file.len(), 274 + 2 * 512 * 512 * 49);
+    let (reference, _) = file[274..].as_chunks::<2>();
+    assert_eq!(v.data().len(), reference.len());
+    for (i, (&sample, &bytes)) in v.data().iter().zip(reference).enumerate() {
+        assert_eq!(sample, f32::from(i16::from_le_bytes(bytes)), "offset {i}");
+    }
 
     // From the source DICOM series, checked independently with SimpleITK/GDCM.
     let points = [

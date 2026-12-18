@@ -18,6 +18,6 @@ cargo test -p medimg-core --test rider -- --ignored
 
 **层序反了**：这组数据的实例号从 49 到 1 才是物理 Z 升序。脚本校验这批文件后按位置排序，减去 1024 转为 HU，写成小端 `MET_SHORT`，不重采样、不复制患者标签。不能把这个排序和截距套到任意 DICOM 上。
 
-`ct.mha` SHA-256：`741bdd31364ce15aadad9b9211f67d1971e6e115ac3f641e7a2d4e5532941504`。中心 `(256,256,24)` 应为 50 HU，约 `(-0.70, 0, -90)` mm；其余对照点见 [Rust 验证](../crates/medimg-core/tests/rider.rs)。
+`ct.mha` SHA-256：`741bdd31364ce15aadad9b9211f67d1971e6e115ac3f641e7a2d4e5532941504`。先用 GDCM 对照原始序列和 MHA，再用 [Rust 验证](../crates/medimg-core/tests/rider.rs)逐个核对 12,845,056 个采样值。中心 `(256,256,24)` 应为 50 HU，约 `(-0.70, 0, -90)` mm。
 
 也看过 [Slicer CTChest](https://discourse.slicer.org/t/origin-of-ct-chest-sample-data/37731) 和 [NSCLC-Radiomics](https://www.cancerimagingarchive.net/collection/nsclc-radiomics/)。前者难追溯到具体采集来源，后者有非商业限制，未下载。

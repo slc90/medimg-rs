@@ -131,6 +131,7 @@ pub fn draw_slice(
     scan: &Scan,
     view: &View,
     plane: Plane,
+    mask: Option<&crate::segment::Mask>,
 ) -> Result<(), medimg_core::Error> {
     let v = &scan.volume;
     let [title, left, right, top, bottom] = match plane {
@@ -152,13 +153,17 @@ pub fn draw_slice(
         colors[layer],
     );
     let pixels = plane.slice(v, k)?;
+    let selected = mask.map(|m| plane.slice(&m.labels, k)).transpose()?;
     let size = vec2(dims[a] as f32, dims[b] as f32);
     c.image(film, |uv| {
         let p = (uv * size).as_uvec2();
-        let level = view
-            .window
-            .gray(pixels[p.x as usize + p.y as usize * dims[a]]);
-        [level, level, level, 255]
+        let index = p.x as usize + p.y as usize * dims[a];
+        let level = view.window.gray(pixels[index]);
+        if selected.as_ref().is_some_and(|m| m[index] != 0) {
+            [level / 2 + 20, level / 2 + 120, level / 2 + 91, 255]
+        } else {
+            [level, level, level, 255]
+        }
     });
     let mid = film.center();
     for (pos, text) in [

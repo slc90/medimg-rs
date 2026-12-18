@@ -63,7 +63,8 @@ impl Canvas {
     pub fn line(&mut self, a: Vec2, b: Vec2, color: Ink) {
         let n = (b - a).abs().max_element().ceil().max(1.) as usize;
         for i in 0..=n {
-            let p = a.lerp(b, i as f32 / n as f32).floor().as_ivec2();
+            // Keep a horizontal/vertical coordinate exact at a pixel boundary.
+            let p = (a + (b - a) * (i as f32 / n as f32)).floor().as_ivec2();
             if p.min_element() >= 0 && p.as_uvec2().cmplt(self.size).all() {
                 self.pixels[(p.y as u32 * self.size.x + p.x as u32) as usize] = color;
             }

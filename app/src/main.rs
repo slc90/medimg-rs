@@ -1,5 +1,6 @@
 mod board;
 mod canvas;
+mod segment;
 
 use bevy::{
     input::mouse::{AccumulatedMouseMotion, MouseWheel},
@@ -16,22 +17,25 @@ struct Scan {
     volume: Volume<f32>,
     description: String,
     initial: WindowLevel,
+    threshold: i32,
 }
 
 impl Scan {
     fn load(path: Option<std::ffi::OsString>) -> Result<Self, Box<dyn std::error::Error>> {
-        let (volume, description, initial) = if let Some(path) = path {
+        let (volume, description, initial, threshold) = if let Some(path) = path {
             let image = read_mha(path)?;
             (
                 image.volume.into_lps()?,
                 format!("METAIMAGE   /   {}", image.element_type),
                 WindowLevel::new(-650., 1500.)?,
+                300,
             )
         } else {
             (
                 phantom(3)?,
                 "PHANTOM   /   R 45 mm".into(),
                 WindowLevel::new(0., 1900.)?,
+                150,
             )
         };
         if volume.data().iter().any(|v| !v.is_finite()) {
@@ -41,6 +45,7 @@ impl Scan {
             volume,
             description,
             initial,
+            threshold,
         })
     }
 }
@@ -49,6 +54,9 @@ impl Scan {
 struct View {
     point: [usize; 3],
     window: WindowLevel,
+    threshold: i32,
+    mask: bool,
+    smooth: bool,
 }
 
 impl View {
@@ -56,6 +64,9 @@ impl View {
         Self {
             point: scan.volume.dims().map(|n| n / 2),
             window: scan.initial,
+            threshold: scan.threshold,
+            mask: false,
+            smooth: false,
         }
     }
 }
@@ -85,6 +96,7 @@ fn main() -> AppExit {
         .add_plugins(BrpRuntimePlugin::with_ports(15712, 15713))
         .insert_resource(View::new(&scan))
         .insert_resource(scan)
+        .init_resource::<segment::Analysis>()
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
@@ -109,6 +121,7 @@ fn input(
     if keys.just_pressed(KeyCode::KeyR) {
         next = View::new(&scan);
     }
+    segment::controls(&mut next, &keys);
     for (key, center, width) in [
         (KeyCode::Digit1, -650., 1500.),
         (KeyCode::Digit2, 50., 400.),
@@ -160,6 +173,7 @@ fn draw(
     mut commands: Commands,
     scan: Res<Scan>,
     view: Res<View>,
+    mut analysis: ResMut<segment::Analysis>,
     window: Single<&Window, With<PrimaryWindow>>,
     mut last_size: Local<Vec2>,
     mut images: ResMut<Assets<Image>>,
@@ -173,22 +187,36 @@ fn draw(
     let layout = Board::new(size);
     let mut c = Canvas::new(size);
     header(&mut c, &layout, &scan, &view);
+    let mask = analysis.select(&scan, &view)?;
     for plane in Plane::ALL {
-        draw_slice(&mut c, &layout, &scan, &view, plane)?;
+        draw_slice(&mut c, &layout, &scan, &view, plane, mask.as_deref())?;
     }
     profile(&mut c, layout.panels[3], &scan, &view);
-    section(&mut c, layout.side, 362., "CONTROLS");
+    if let Some(mask) = mask {
+        mask.report(&mut c, layout.side);
+    } else {
+        section(&mut c, layout.side, 362., "MASK   /   OFF");
+        row(
+            &mut c,
+            layout.side,
+            387.,
+            "Threshold",
+            format!(">= {}", view.threshold),
+        );
+    }
+    section(&mut c, layout.side, 456., "CONTROLS");
     for (i, (name, key)) in [
         ("Link voxel", "Click / drag"),
         ("Change slice", "Wheel"),
         ("Width / level", "Right drag"),
-        ("Presets", "1  2  3"),
-        ("Reset", "R"),
+        ("Presets / reset", "1  2  3  /  R"),
+        ("Mask / filter", "M  /  F"),
+        ("Threshold", "[  ]"),
     ]
     .into_iter()
     .enumerate()
     {
-        row(&mut c, layout.side, 392. + i as f32 * 26., name, key);
+        row(&mut c, layout.side, 482. + i as f32 * 22., name, key);
     }
     for entity in &previous {
         commands.entity(entity).despawn();

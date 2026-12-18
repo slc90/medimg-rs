@@ -34,12 +34,12 @@ impl Volume<f32> {
         target: Geometry,
         outside: f32,
     ) -> Result<Self, Error> {
-        self.resample(dims, target, outside, |p| self.linear(p.map(|x| x as f32)))
+        self.resample(dims, target, outside, |p| self.linear(p))
     }
 
     /// Trilinear sample at a continuous source index. Extend the last half-cell
     /// by holding the edge value, not by mixing in the outside fill value.
-    pub(crate) fn linear(&self, index: [f32; 3]) -> f32 {
+    pub(crate) fn linear(&self, index: [f64; 3]) -> f32 {
         let (lo, hi, [u, v, w]) = self.stencil(index);
         let [nx, ny, _] = self.dims();
         let row = |y, z| {
@@ -50,12 +50,14 @@ impl Volume<f32> {
         mix(layer(lo[2]), layer(hi[2]), w)
     }
 
-    pub(crate) fn stencil(&self, index: [f32; 3]) -> ([usize; 3], [usize; 3], [f32; 3]) {
+    pub(crate) fn stencil(&self, index: [f64; 3]) -> ([usize; 3], [usize; 3], [f32; 3]) {
+        // Only narrow the fractional weights. Rounding the index itself to f32
+        // can erase a fraction or even move the last centre past the array.
         let last = self.dims().map(|n| n - 1);
-        let p: [f32; 3] = std::array::from_fn(|i| index[i].clamp(0., last[i] as f32));
-        let lo = p.map(|a| a as usize);
+        let p: [f64; 3] = std::array::from_fn(|i| index[i].clamp(0., last[i] as f64));
+        let lo = std::array::from_fn(|i| (p[i] as usize).min(last[i]));
         let hi = std::array::from_fn(|i| (lo[i] + 1).min(last[i]));
-        (lo, hi, p.map(f32::fract))
+        (lo, hi, p.map(|x| x.fract() as f32))
     }
 }
 
@@ -84,7 +86,8 @@ impl<T: Copy> Volume<T> {
     ) -> Result<Self, Error> {
         let [nx, ny, _] = self.dims();
         self.resample(dims, target, outside, |p| {
-            let [x, y, z] = p.map(|v| (v + 0.5).floor() as usize);
+            // Adding 0.5 first turns the predecessor of 0.5 into 1.0.
+            let [x, y, z] = p.map(|v| v.max(0.).round() as usize);
             self.data()[x + nx * (y + ny * z)]
         })
     }
@@ -147,6 +150,23 @@ mod tests {
         let out = v.resample_linear([4, 1, 1], target, -5.)?;
         assert_eq!(out.geometry(), target);
         assert_eq!(out.data(), [86., 76., 76., -5.]);
+        Ok(())
+    }
+
+    #[test]
+    fn samples_just_inside_a_cell_do_not_snap_to_the_next_index() -> Result<(), Error> {
+        let g = Geometry::aligned([0.; 3], [1.; 3])?;
+        let labels = Volume::new([1; 3], g, vec![23u8])?;
+        let inside = Geometry::aligned([0.5_f64.next_down(), 0., 0.], [1.; 3])?;
+        assert_eq!(labels.resample_nearest([1; 3], inside, 0)?.data(), [23]);
+
+        let ramp = Volume::new([3, 1, 1], g, vec![0., 0., 1.])?;
+        let fraction = 2_f64.powi(-25); // exact on its own, lost in (1 + fraction) as f32
+        let target = Geometry::aligned([1. + fraction, 0., 0.], [1.; 3])?;
+        assert_eq!(
+            ramp.resample_linear([1; 3], target, -1.)?.data(),
+            [fraction as f32]
+        );
         Ok(())
     }
 

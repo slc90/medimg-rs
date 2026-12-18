@@ -193,7 +193,7 @@ impl<'a> RayCaster<'a> {
                 break;
             }
             let index = (start + dir * (near + t + 0.5 * ds) + (half - 0.5)).to_array();
-            let value = self.volume.linear(index);
+            let value = self.volume.linear(index.map(f64::from));
             let (color, sigma) = g.transfer.classify(value);
             let opacity = 1. - (-sigma * ds).exp();
             let weight = (1. - rgba.w) * opacity;
@@ -218,7 +218,7 @@ impl<'a> RayCaster<'a> {
 impl Volume<f32> {
     /// Original voxel index, raw value and interpolation weight at a ray step.
     pub fn contributors(&self, sample: &Sample) -> Vec<([usize; 3], f32, f32)> {
-        let (lo, hi, t) = self.stencil(sample.index);
+        let (lo, hi, t) = self.stencil(sample.index.map(f64::from));
         let mut result = vec![];
         for bits in 0..8 {
             let mut weight = 1.;

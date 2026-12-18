@@ -311,8 +311,18 @@ fn draw(
         );
     }
     section(&mut c, layout.side, 456., "CONTROLS");
-    let controls = if view.mode == Mode::Volume {
-        [
+    let controls: &[(&str, &str)] = if view.mode == Mode::Volume
+        && view.inspection.probe.is_some()
+        && weights::compact(layout.side)
+    {
+        &[
+            ("Views / reset", "4  5  6  /  R"),
+            ("Cut / density", "Arrow keys"),
+            ("Step / device", "Space  /  G"),
+            ("Ray / prev / next", "T  /  ,  /  ."),
+        ]
+    } else if view.mode == Mode::Volume {
+        &[
             ("Profile / mesh / vol", "4  5  6"),
             ("Rotate / zoom", "Drag / wheel"),
             ("Cutoff", "Left / right"),
@@ -323,7 +333,7 @@ fn draw(
             ("Reset", "R"),
         ]
     } else {
-        [
+        &[
             ("Link voxel", "Click / drag"),
             ("Change slice", "Wheel"),
             ("Width / level", "Right drag"),
@@ -334,7 +344,7 @@ fn draw(
             ("Rotate / zoom", "Drag / wheel"),
         ]
     };
-    for (i, (name, key)) in controls.into_iter().enumerate() {
+    for (i, &(name, key)) in controls.iter().enumerate() {
         row(&mut c, layout.side, 482. + i as f32 * 22., name, key);
     }
     for entity in &previous {

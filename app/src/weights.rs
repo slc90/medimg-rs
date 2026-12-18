@@ -5,15 +5,20 @@ use medimg_core::Sample;
 
 use crate::{board::section, canvas::*};
 
+pub fn compact(side: Rect) -> bool {
+    side.height() < 800.
+}
+
 pub fn plot(c: &mut Canvas, side: Rect, ray: &[Sample], selected: usize) {
-    let top = side.min + vec2(18., 696.);
-    let size = vec2(side.width() - 36., (side.height() - 730.).min(120.));
+    let title_y = if compact(side) { 580. } else { 675. };
+    let top = side.min + vec2(18., title_y + 21.);
+    let size = vec2(side.width() - 36., (side.max.y - top.y - 34.).min(120.));
     let bottom = top + Vec2::Y * size.y;
     let peak = ray.iter().map(|s| s.weight).fold(0., f32::max);
     if peak <= 0. || size.y < 36. {
         return;
     }
-    section(c, side, 675., "RAY  /  FRONT TO BACK");
+    section(c, side, title_y, "RAY  /  FRONT TO BACK");
     let plot = Rect::from_corners(top, top + size);
     c.fill(plot, FILM);
     let dx = size.x / ray.len() as f32;
@@ -36,13 +41,13 @@ pub fn plot(c: &mut Canvas, side: Rect, ray: &[Sample], selected: usize) {
         bottom + x(selected),
         [133, 144, 165, 255],
     );
-    c.fill(
-        Rect::from_center_size(
-            bottom + x(selected) - Vec2::Y * size.y * ray[selected].weight / peak,
-            Vec2::splat(5.),
-        ),
-        TEXT,
-    );
+    for (value, color) in [
+        (ray[selected].weight / peak, TEXT),
+        (ray[selected].accumulated[3], GOLD),
+    ] {
+        let point = bottom + x(selected) - Vec2::Y * size.y * value;
+        c.fill(Rect::from_center_size(point, Vec2::splat(5.)), color);
+    }
     c.left(
         bottom + vec2(0., 19.),
         12.,

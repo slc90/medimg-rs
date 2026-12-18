@@ -30,6 +30,7 @@ pub struct Probe {
     step: Option<usize>,
     value: f32,
     weight: f32,
+    accumulated_alpha: f32,
     rgba: [f32; 4],
 }
 
@@ -146,6 +147,7 @@ pub fn controls(
         step,
         value: 0.,
         weight: 0.,
+        accumulated_alpha: 0.,
         rgba,
     };
     println!(
@@ -156,6 +158,7 @@ pub fn controls(
         let s = trace[i];
         probe.value = s.value;
         probe.weight = s.weight;
+        probe.accumulated_alpha = s.accumulated[3];
         let mm = volume.geometry().physical(s.index.map(f64::from));
         println!(
             "  step {}: index {:.3?}, mm {mm:.3?}, length {:.3} mm",
@@ -297,7 +300,7 @@ impl Renderer {
                     p.count,
                     p.value,
                     p.weight,
-                    p.rgba[3]
+                    p.accumulated_alpha
                 )
             } else {
                 "No contribution on this ray".to_string()

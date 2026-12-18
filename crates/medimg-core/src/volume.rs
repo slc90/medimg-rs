@@ -10,6 +10,12 @@ pub enum Error {
     InvalidGeometry,
     #[error("direction vectors must form an orthonormal basis")]
     InvalidAxes,
+    #[error("oblique grid: resample onto patient axes before displaying anatomical slices")]
+    Oblique,
+    #[error("layer {layer} outside 0..{count}")]
+    Layer { layer: usize, count: usize },
+    #[error("window centre must be finite, width must be finite and positive")]
+    InvalidWindow,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -111,6 +117,51 @@ impl<T> Volume<T> {
 
     pub fn get(&self, index: [usize; 3]) -> Option<&T> {
         self.offset(index).map(|i| &self.data[i])
+    }
+
+    /// Reorder a signed axis permutation to LPS, without interpolating any samples.
+    pub fn into_lps(self) -> Result<Self, Error>
+    where
+        T: Copy,
+    {
+        let axes = self.geometry.axes();
+        let mut order = [0; 3];
+        let mut start = [0; 3];
+        for (axis, direction) in axes.iter().enumerate() {
+            let physical = direction
+                .iter()
+                .position(|v| v.abs() > 0.5)
+                .ok_or(Error::Oblique)?;
+            let unit = DVec3::AXES[physical] * direction[physical].signum();
+            if !DVec3::from(*direction).abs_diff_eq(unit, 1e-7) {
+                return Err(Error::Oblique);
+            }
+            order[physical] = axis;
+            if direction[physical] < 0.0 {
+                start[axis] = self.dims[axis] - 1;
+            }
+        }
+        if order == [0, 1, 2] && start == [0; 3] && axes == DMat3::IDENTITY.to_cols_array_2d() {
+            return Ok(self);
+        }
+        let [nx, ny, nz] = order.map(|a| self.dims[a]);
+        let geometry = Geometry::aligned(
+            self.geometry.physical(start.map(|i| i as f64)),
+            order.map(|a| self.geometry.spacing()[a]),
+        )?;
+        let mut data = Vec::with_capacity(self.data.len());
+        for z in 0..nz {
+            for y in 0..ny {
+                for x in 0..nx {
+                    let mut p = [0; 3];
+                    for (a, coord) in order.into_iter().zip([x, y, z]) {
+                        p[a] = start[a].abs_diff(coord);
+                    }
+                    data.push(self.data[p[0] + self.dims[0] * (p[1] + self.dims[1] * p[2])]);
+                }
+            }
+        }
+        Self::new([nx, ny, nz], geometry, data)
     }
 }
 

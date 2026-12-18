@@ -5,8 +5,14 @@ edition.workspace = true
 publish = false
 
 [dependencies]
-bevy = { workspace = true, features = ["dynamic_linking"] }
+bevy = { workspace = true, features = [
+  "dynamic_linking",
+  "bevy_sprite_render",
+  "bevy_text",
+  "default_font",
+] }
 bevy_brp_runtime.workspace = true
+medimg-core = { path = "../crates/medimg-core" }
 
 [lints]
 workspace = true

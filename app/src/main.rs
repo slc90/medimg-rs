@@ -5,6 +5,7 @@ mod inspect;
 mod model;
 mod rays;
 mod segment;
+mod weights;
 
 use bevy::{
     input::mouse::MouseWheel,
@@ -295,7 +296,8 @@ fn draw(
             &device,
             &queue,
         );
-        view.inspection.report(&mut c, layout.side);
+        view.inspection
+            .report(&mut c, layout.side, &scan.volume, view.orbit);
     } else if let Some(mask) = mask {
         mask.report(&mut c, layout.side);
     } else {

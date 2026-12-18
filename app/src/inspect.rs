@@ -44,7 +44,7 @@ impl Inspection {
         }
     }
 
-    pub fn report(self, c: &mut Canvas, side: Rect) {
+    pub fn report(self, c: &mut Canvas, side: Rect, volume: &Volume<f32>, orbit: Orbit) {
         let tf = self.settings.transfer;
         section(c, side, 362., "TRANSFER   /   RAW INTENSITY");
         let ramp = Rect::from_corners(
@@ -63,6 +63,15 @@ impl Inspection {
             "Cut / density",
             format!("{:.0}  /  {:.2}x", tf.cutoff, tf.density),
         );
+        if let Some(probe) = self.probe
+            && let Some(selected) = probe.step
+            && let Ok(trace) = self
+                .settings
+                .caster(volume, orbit, SIDE)
+                .and_then(|r| r.trace(probe.pixel))
+        {
+            crate::weights::plot(c, side, &trace, selected);
+        }
     }
 }
 

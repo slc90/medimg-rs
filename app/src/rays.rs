@@ -44,7 +44,7 @@ impl Settings {
     }
 }
 
-fn params(v: &Volume<f32>, g: RayGrid) -> [[f32; 4]; 5] {
+pub fn params(v: &Volume<f32>, g: RayGrid) -> [[f32; 4]; 5] {
     let row = |[x, y, z]: [f32; 3], w| [x, y, z, w];
     [
         row(v.dims().map(|x| x as f32), g.side as f32),

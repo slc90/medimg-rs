@@ -1,6 +1,7 @@
 mod board;
 mod canvas;
 mod gpu;
+mod inspect;
 mod model;
 mod rays;
 mod segment;
@@ -8,6 +9,7 @@ mod segment;
 use bevy::{
     input::mouse::MouseWheel,
     prelude::*,
+    render::renderer::{RenderDevice, RenderQueue},
     window::{PrimaryWindow, WindowResizeConstraints, WindowResolution},
 };
 use bevy_brp_runtime::BrpRuntimePlugin;
@@ -22,11 +24,12 @@ struct Scan {
     initial: WindowLevel,
     threshold: i32,
     rays: rays::Settings,
+    zoom: f32,
 }
 
 impl Scan {
     fn load(path: Option<std::ffi::OsString>) -> Result<Self, Box<dyn std::error::Error>> {
-        let rays = rays::Settings::new(path.is_none());
+        let synthetic = path.is_none();
         let (volume, description, initial, threshold) = if let Some(path) = path {
             let image = read_mha(path)?;
             (
@@ -51,7 +54,8 @@ impl Scan {
             description,
             initial,
             threshold,
-            rays,
+            rays: rays::Settings::new(synthetic),
+            zoom: if synthetic { 1.35 } else { 0.87 },
         })
     }
 }
@@ -60,6 +64,7 @@ impl Scan {
 enum Mode {
     Profile,
     Surface,
+    Volume,
 }
 
 #[derive(Resource, Clone, Copy, PartialEq)]
@@ -71,6 +76,7 @@ struct View {
     smooth: bool,
     mode: Mode,
     orbit: model::Orbit,
+    inspection: inspect::Inspection,
 }
 
 impl View {
@@ -82,10 +88,11 @@ impl View {
             mask: false,
             smooth: false,
             mode: Mode::Profile,
+            inspection: inspect::Inspection::new(scan.rays),
             orbit: model::Orbit {
                 yaw: 0.48,
                 pitch: 0.23,
-                zoom: 0.87,
+                zoom: scan.zoom,
             },
         }
     }
@@ -138,6 +145,7 @@ fn main() -> AppExit {
         .insert_resource(View::new(&scan))
         .insert_resource(scan)
         .init_resource::<segment::Analysis>()
+        .init_resource::<inspect::Renderer>()
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
@@ -162,12 +170,17 @@ fn input(
     if keys.just_pressed(KeyCode::KeyR) {
         next = View::new(&scan);
     }
-    segment::controls(&mut next, &keys);
     if keys.just_pressed(KeyCode::Digit4) {
         next.mode = Mode::Profile;
     }
     if keys.just_pressed(KeyCode::Digit5) {
         next.mode = Mode::Surface;
+    }
+    if keys.just_pressed(KeyCode::Digit6) {
+        next.mode = Mode::Volume;
+    }
+    if next.mode != Mode::Volume {
+        segment::controls(&mut next, &keys);
     }
     for (key, center, width) in [
         (KeyCode::Digit1, -650., 1500.),
@@ -178,7 +191,8 @@ fn input(
             next.window = WindowLevel::new(center, width)?;
         }
     }
-    let cursor = window.cursor_position();
+    // Sample the same pixel centre as Canvas::image, including downscaled films.
+    let cursor = window.cursor_position().map(|p| p.floor() + 0.5);
     let motion = cursor.zip(*last_cursor).map_or(Vec2::ZERO, |(a, b)| a - b);
     *last_cursor = cursor;
     if buttons.pressed(MouseButton::Right) && !buttons.just_pressed(MouseButton::Right) {
@@ -191,8 +205,8 @@ fn input(
         .filter(|e| e.y != 0.)
         .map(|e| e.y.signum() as isize)
         .sum::<isize>();
+    let layout = Board::new(window.size());
     if let Some(cursor) = cursor {
-        let layout = Board::new(window.size());
         if next.mode != Mode::Profile && layout.panels[3].contains(cursor) {
             let delta =
                 if buttons.pressed(MouseButton::Left) && !buttons.just_pressed(MouseButton::Left) {
@@ -224,6 +238,15 @@ fn input(
             }
         }
     }
+    if next.point != view.point || next.orbit != view.orbit || next.mode != view.mode {
+        next.inspection.probe = None;
+    }
+    if next.mode == Mode::Volume
+        && let Err(e) = inspect::controls(&mut next, &keys, &scan.volume, layout.panels[3], cursor)
+    {
+        next.inspection.probe = None;
+        eprintln!("Ray: {e}");
+    }
     view.set_if_neq(next);
     Ok(())
 }
@@ -233,6 +256,9 @@ fn draw(
     scan: Res<Scan>,
     view: Res<View>,
     mut analysis: ResMut<segment::Analysis>,
+    mut renderer: ResMut<inspect::Renderer>,
+    device: Res<RenderDevice>,
+    queue: Res<RenderQueue>,
     window: Single<&Window, With<PrimaryWindow>>,
     mut last_size: Local<Vec2>,
     mut images: ResMut<Assets<Image>>,
@@ -260,7 +286,17 @@ fn draw(
     if view.mode == Mode::Profile {
         profile(&mut c, layout.panels[3], &scan, &view);
     }
-    if let Some(mask) = mask {
+    if view.mode == Mode::Volume {
+        renderer.show(
+            &mut c,
+            layout.panels[3],
+            &scan.volume,
+            &view,
+            &device,
+            &queue,
+        );
+        view.inspection.report(&mut c, layout.side);
+    } else if let Some(mask) = mask {
         mask.report(&mut c, layout.side);
     } else {
         section(&mut c, layout.side, 362., "MASK   /   OFF");
@@ -273,19 +309,30 @@ fn draw(
         );
     }
     section(&mut c, layout.side, 456., "CONTROLS");
-    for (i, (name, key)) in [
-        ("Link voxel", "Click / drag"),
-        ("Change slice", "Wheel"),
-        ("Width / level", "Right drag"),
-        ("Presets / reset", "1  2  3  /  R"),
-        ("Mask / filter", "M  /  F"),
-        ("Threshold", "[  ]"),
-        ("Profile / mesh", "4  /  5"),
-        ("Rotate / zoom", "Drag / wheel"),
-    ]
-    .into_iter()
-    .enumerate()
-    {
+    let controls = if view.mode == Mode::Volume {
+        [
+            ("Profile / mesh / vol", "4  5  6"),
+            ("Rotate / zoom", "Drag / wheel"),
+            ("Cutoff", "Left / right"),
+            ("Density", "Up / down"),
+            ("Step / device", "Space  /  G"),
+            ("Trace ray", "Hover + T"),
+            ("Prev / next", ",  /  ."),
+            ("Reset", "R"),
+        ]
+    } else {
+        [
+            ("Link voxel", "Click / drag"),
+            ("Change slice", "Wheel"),
+            ("Width / level", "Right drag"),
+            ("Presets / reset", "1  2  3  /  R"),
+            ("Mask / filter", "M  /  F"),
+            ("Threshold", "[  ]"),
+            ("Profile / mesh / vol", "4  5  6"),
+            ("Rotate / zoom", "Drag / wheel"),
+        ]
+    };
+    for (i, (name, key)) in controls.into_iter().enumerate() {
         row(&mut c, layout.side, 482. + i as f32 * 22., name, key);
     }
     for entity in &previous {

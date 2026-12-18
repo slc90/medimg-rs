@@ -40,7 +40,7 @@ pub struct Mask {
 
 impl Analysis {
     pub fn select(&mut self, scan: &Scan, view: &View) -> Result<Option<&mut Mask>, Error> {
-        if !view.mask && view.mode != crate::Mode::Surface {
+        if view.mode == crate::Mode::Volume || (!view.mask && view.mode != crate::Mode::Surface) {
             return Ok(None);
         }
         let key = (view.threshold, view.smooth);

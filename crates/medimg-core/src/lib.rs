@@ -2,6 +2,7 @@
 
 mod mha;
 mod phantom;
+mod process;
 mod slice;
 mod volume;
 

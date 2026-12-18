@@ -32,3 +32,8 @@ if info.GetMinimum() != 0 or info.GetMaximum() != 0:
     raise SystemExit('Pixel difference detected')
 for point in [(100, 200, 13), (256, 256, 24), (31, 303, 36)]:
     print(point, original[point], original.TransformIndexToPhysicalPoint(point))
+stats = sitk.StatisticsImageFilter()
+stats.Execute(original >= 300)
+print('>= 300:', int(stats.GetSum()))
+for p in [(100.25, 200.5, 13.75), (256.5, 256.5, 24.5), (31.25, 303.5, 36.75)]:
+    print(p, original.EvaluateAtContinuousIndex(p, sitk.sitkLinear))

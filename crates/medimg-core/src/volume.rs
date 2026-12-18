@@ -16,6 +16,8 @@ pub enum Error {
     Layer { layer: usize, count: usize },
     #[error("window centre must be finite, width must be finite and positive")]
     InvalidWindow,
+    #[error("threshold must be finite")]
+    InvalidThreshold,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
